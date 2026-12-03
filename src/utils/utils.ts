@@ -1,6 +1,6 @@
 import { Address } from './types';
 import dayjs from 'dayjs';
-import 'dayjs/locale/nb';
+import 'dayjs/locale/nb.js';
 
 export const formatAddress = (address?: Address) => {
     if (!address) {
