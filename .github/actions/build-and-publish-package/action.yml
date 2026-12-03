@@ -34,7 +34,20 @@ runs:
           run: |
               git config --global user.name '${{ github.actor }}'
               git config --global user.email '${{ github.actor }}@users.noreply.github.com'
-              pnpm version prerelease --preid beta
+              PKG_NAME=$(node -p "require('./package.json').name")
+              DIST_TAGS=$(npm view "$PKG_NAME" dist-tags --json)
+              NEXT_VERSION=$(DIST_TAGS="$DIST_TAGS" node -e '
+                const tags = JSON.parse(process.env.DIST_TAGS);
+                if (!/^\d+\.\d+\.\d+$/.test(tags.latest)) {
+                  throw new Error("Expected a stable version in the latest dist-tag");
+                }
+                const [major, minor, patch] = tags.latest.split(".").map(Number);
+                const target = `${major}.${minor}.${patch + 1}`;
+                const beta = /^(\d+\.\d+\.\d+)-beta\.(\d+)$/.exec(tags.beta ?? "");
+                const next = beta && beta[1] === target ? Number(beta[2]) + 1 : 0;
+                process.stdout.write(`${target}-beta.${next}`);
+              ')
+              pnpm version "$NEXT_VERSION"
               VERSION_TAG=$(node -p "'v' + require('./package.json').version")
               echo "version_tag=$VERSION_TAG" >> "$GITHUB_OUTPUT"
 
