@@ -29,11 +29,14 @@ runs:
           shell: bash
           id: bump-beta
           if: ${{ inputs.releaseType == 'beta' }}
+          env:
+              NODE_AUTH_TOKEN: ${{ inputs.NODE_AUTH_TOKEN }}
           run: |
               git config --global user.name '${{ github.actor }}'
               git config --global user.email '${{ github.actor }}@users.noreply.github.com'
-              VERSION_TAG=$(pnpm version prerelease --preid beta)
-              echo "version_tag=$VERSION_TAG" >> $GITHUB_OUTPUT
+              pnpm version prerelease --preid beta
+              VERSION_TAG=$(node -p "'v' + require('./package.json').version")
+              echo "version_tag=$VERSION_TAG" >> "$GITHUB_OUTPUT"
 
         - name: Bump version (patch/minor/major)
           shell: bash
